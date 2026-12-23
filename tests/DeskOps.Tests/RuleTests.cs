@@ -215,7 +215,7 @@ public sealed class RuleTests : IDisposable
     }
 
     [Theory]
-    [InlineData(@"\\?\C:\Windows\Temp")] [InlineData(@"\\.\C:\Windows")] [InlineData(@"\\localhost\C$\Windows")] [InlineData("//localhost/c$/Users")] [InlineData(@"\\LOCALHOST\Shared")] [InlineData(@"\\127.0.0.1\Shared")]
+    [InlineData(@"\\?\C:\Windows\Temp")] [InlineData(@"\\.\C:\Windows")] [InlineData(@"\\localhost\C$\Windows")] [InlineData("//localhost/c$/Users")] [InlineData(@"\\LOCALHOST\Shared")] [InlineData(@"\\127.0.0.1\Shared")] [InlineData(@"\\--1.ipv6-literal.net\Shared")] [InlineData(@"\\2130706433\Shared")]
     public void Other_spellings_of_system_places_are_refused(string path)
     {
         var rule = Rule(new RuleLine { Destination = "x" }); rule.Folder = path;
@@ -242,6 +242,19 @@ public sealed class RuleTests : IDisposable
         Assert.Equal("error.pathProtected", Assert.Single(Apply(plan)).Detail!.Key);
         Directory.Delete(_work["To"]);
         Assert.Equal(["a.txt"], _work.Tree());
+    }
+
+    [Fact]
+    public void Undo_does_not_follow_a_folder_that_became_a_link()
+    {
+        _work.File("in\\a.txt");
+        var rule = Rule(new RuleLine { Destination = _work["To"] }); rule.Folder = _work["in"];
+        Apply(Preview(rule));
+        Directory.Delete(_work["in"]);
+        using (var p = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("cmd.exe", ["/c", "mklink", "/J", _work["in"], Environment.SystemDirectory]) { CreateNoWindow = true, RedirectStandardOutput = true })!) p.WaitForExit();
+        Assert.Equal("error.pathProtected", Assert.Single(Rules.Undo("run1", _store)).Detail!.Key);
+        Directory.Delete(_work["in"]);
+        Assert.Equal(["To\\a.txt"], _work.Tree());
     }
 
     [Fact]

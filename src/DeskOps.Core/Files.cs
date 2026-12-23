@@ -26,10 +26,19 @@ public static class Files
         {
             var parts = p.Split('\\', StringSplitOptions.RemoveEmptyEntries);
             var host = parts.FirstOrDefault("");
-            bad = host is "?" or "." or "" || (parts.Length > 1 && parts[1].EndsWith('$')) || host.StartsWith("127.", StringComparison.Ordinal) || host.StartsWith("--1.ipv6", StringComparison.OrdinalIgnoreCase)
+            bad = host is "?" or "." or "" || (parts.Length > 1 && parts[1].EndsWith('$')) || IsLocalAddress(host)
                 || host.Split('.', '@')[0] is var name && (name.Equals("localhost", StringComparison.OrdinalIgnoreCase) || name.Equals(Environment.MachineName, StringComparison.OrdinalIgnoreCase));
         }
         if (bad) throw new DeskException("error.pathProtected", ("path", path));
+    }
+
+    /// <summary>Addresses of this computer, also as "--1.ipv6-literal.net". Host names are not looked up: that would contact the network.</summary>
+    private static bool IsLocalAddress(string host)
+    {
+        host = host.Split('@')[0];
+        if (host.EndsWith(".ipv6-literal.net", StringComparison.OrdinalIgnoreCase)) host = host[..^".ipv6-literal.net".Length].Replace('-', ':').Split('s', 'S')[0];
+        return System.Net.IPAddress.TryParse(host, out var ip)
+            && (System.Net.IPAddress.IsLoopback(ip) || System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces().Any(n => n.GetIPProperties().UnicastAddresses.Any(a => a.Address.Equals(ip))));
     }
 
     /// <summary>The check by spelling alone. It touches neither disk nor network, so it is safe for paths from an imported file.</summary>

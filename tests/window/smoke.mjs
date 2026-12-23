@@ -64,7 +64,7 @@ try {
   await page.until("document.querySelector('.preview tbody')", 'preview');
   assert.deepEqual(tree(), original);
   assert.equal(await page.eval("return document.querySelectorAll('.preview tbody tr').length"), 6);
-  await shot('rule-preview-light-en');
+  await shot('rule-lines-light-en');
   ok('preview lists six files and changes nothing');
   await page.click('.preview button', 'Do this for 6 files');
   await page.until("document.querySelector('.preview.result')", 'result');

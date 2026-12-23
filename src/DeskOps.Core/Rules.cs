@@ -134,12 +134,13 @@ public static class Rules
                 if (!now.Exists || now.Length != item.Size || now.LastWriteTimeUtc != item.Modified) { steps.Add(new("skipped", item.From, Message.Of("skip.changed"))); continue; }
                 if (item.To.Length > 0 && Path.Exists(item.To)) { steps.Add(new("skipped", item.From, Message.Of("skip.exists", ("path", item.To)))); continue; }
                 var target = item.To.Length > 0 ? Path.GetDirectoryName(item.To)! : null;
+                // Looked at again right before the operation: a folder could have become a link since the preview.
+                Files.RefuseProtected(Path.GetDirectoryName(item.From)!);
+                if (target is not null) Files.RefuseProtected(target);
                 var made = 0;
                 for (var f = target; f is not null && !Directory.Exists(f); f = Path.GetDirectoryName(f)) made++;
                 entry = store.Begin(run, item.Action, item.From, item.To, item.Size, item.Modified, made);
                 if (made > 0) Directory.CreateDirectory(target!);
-                // Looked at again right before the operation: the folder could have become a link since the preview.
-                Files.RefuseProtected(target ?? Path.GetDirectoryName(item.From)!);
                 switch (item.Action)
                 {
                     case "copy": Files.Copy(item.From, item.To); break;
@@ -170,6 +171,8 @@ public static class Rules
             if (!now.Exists || now.Length != e.Size || now.LastWriteTimeUtc != e.Modified) { steps.Add(new("skipped", e.To, Message.Of("skip.changed"))); continue; }
             try
             {
+                Files.RefuseProtected(Path.GetDirectoryName(e.To)!);
+                Files.RefuseProtected(Path.GetDirectoryName(e.From)!);
                 if (e.Action == "copy") Files.Recycle(e.To);
                 else
                 {

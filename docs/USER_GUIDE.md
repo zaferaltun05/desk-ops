@@ -17,7 +17,7 @@ A profile opens its items from top to bottom.
 
 ## File rules
 
-![Preview of a file rule](screenshots/rule-preview-light-en.png)
+![Lines of a file rule](screenshots/rule-lines-light-en.png)
 
 A rule belongs to one folder and has lines. For each file the first fitting line counts, so put special cases on top. All conditions of a line must fit.
 
