@@ -26,7 +26,7 @@ English and Turkish, light and dark. No account, no internet access, no telemetr
 
 Windows 10 or 11 (64-bit) with the [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/), which Windows 11 already has.
 
-1. Unzip `DeskOps-1.0.0-win-x64.zip` and start `DeskOps.exe`. .NET is included.
+1. Download `DeskOps-1.0.0-win-x64.zip` from the [releases page](https://github.com/zaferaltun05/desk-ops/releases), unzip it and start `DeskOps.exe`. .NET is included.
 2. Choose **Add examples** or start with your own profile, rule or layout.
 
 The program is not signed, so Windows SmartScreen may ask before the first start. Compare the file with `SHA256SUMS.txt`. To keep all data next to the program, create a folder called `data` beside `DeskOps.exe`; otherwise it is in `%LOCALAPPDATA%\DeskOps`.

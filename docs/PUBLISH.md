@@ -1,8 +1,8 @@
 # Publishing notes
 
-Nothing has been published. No remote is configured.
+Published at <https://github.com/zaferaltun05/desk-ops>. First release: [v1.0.0](https://github.com/zaferaltun05/desk-ops/releases/tag/v1.0.0).
 
-- **Repository name:** `deskops`
+- **Repository name:** `desk-ops`
 - **Description:** Desktop automation for Windows: launch profiles, global shortcuts, file rules with preview and undo, schedules and window layouts. Local, no account.
 - **Topics:** `windows` `automation` `productivity` `window-manager` `hotkeys` `file-organizer` `scheduler` `dotnet` `csharp` `webview2` `sqlite`
 - **Technologies:** C#, .NET 10, Win32, WinForms, WebView2, JavaScript (ES modules), SQLite, xUnit
@@ -20,7 +20,4 @@ DeskOps sets up a Windows desk in one step. A profile opens everything for a tas
 **Summary for applications**
 Designed and built a Windows automation tool in C# and .NET 10. Used Win32 for global hotkeys and DPI-aware window placement, a write-ahead journal in SQLite for file operations that can be undone, and content-bound permission for unattended runs. Covered by unit, integration and real-window tests.
 
-**Before publishing**
-1. Create the repository, push `main`, and check that the CI run is green.
-2. Turn on private vulnerability reporting, which SECURITY.md refers to.
-3. Attach the zip and `SHA256SUMS.txt` from `releases/1.0.0` to a release. The program is not signed.
+**For each release:** wait for a green CI run, then attach the zip and `SHA256SUMS.txt` from `releases/<version>`. The program is not signed.

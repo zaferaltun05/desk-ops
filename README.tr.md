@@ -24,7 +24,7 @@ Türkçe ve İngilizce, açık ve koyu tema. Hesap yok, internet erişimi yok, v
 
 64 bit Windows 10 veya 11 ve [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) gerekir (Windows 11'de hazır gelir).
 
-1. `DeskOps-1.0.0-win-x64.zip` dosyasını açın ve `DeskOps.exe` programını başlatın. .NET paketin içindedir.
+1. `DeskOps-1.0.0-win-x64.zip` dosyasını [sürümler sayfasından](https://github.com/zaferaltun05/desk-ops/releases) indirip açın ve `DeskOps.exe` programını başlatın. .NET paketin içindedir.
 2. **Add examples** ile örnekleri ekleyin ya da kendi profilinizle başlayın.
 
 Program imzalı değildir; Windows SmartScreen ilk açılışta sorabilir. Dosyayı `SHA256SUMS.txt` ile karşılaştırın. Verilerin programın yanında kalması için `DeskOps.exe` yanına `data` adlı bir klasör açın; yoksa veriler `%LOCALAPPDATA%\DeskOps` içindedir.
