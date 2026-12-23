@@ -75,6 +75,9 @@ try {
 
   // ---- schedule with a rule needs permission
   await page.click('nav button', 'Schedules'); await page.click('.list button', 'Weekly tidy-up'); await page.click('.check', 'Switched on'); await save();
+  // In a small window a notice lies over the page: clicks must reach what is below it, but its button must work.
+  await page.until("document.querySelector('.toast')", 'notice');
+  assert.deepEqual(await page.eval("const hit=e=>{const r=e.getBoundingClientRect();return !!document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('.toast')};const t=[...document.querySelectorAll('.toast')].at(-1);return [hit(t.querySelector('span')),hit(t.querySelector('.btn'))]"), [false, true]);
   await page.click('.notice button', 'Show'); await page.until("document.querySelector('.save-bar .name')?.value==='Tidy downloads'");
   await page.click('button', 'Preview'); await page.click('.preview .check');
   await page.click('nav button', 'Desk'); await page.until("document.querySelector('.line li')", 'next run');

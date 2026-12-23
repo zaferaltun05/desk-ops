@@ -145,6 +145,7 @@ dialog::backdrop { background: rgb(6 24 30 / .55); }
 .choices { height: 300px; overflow-y: auto; border: 1px solid var(--line); border-radius: 6px; padding: 4px; } .choices.checks { height: auto; max-height: 320px; padding: 6px 10px; }
 .choices button { width: 100%; padding: 7px 9px; border: 0; border-radius: 5px; background: none; text-align: left; cursor: pointer; } .choices button:hover { background: var(--bg); }
 #toasts { position: fixed; right: 18px; bottom: 18px; display: grid; gap: 8px; width: 380px; z-index: 9; pointer-events: none; }
-.toast { pointer-events: auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 8px 8px 14px; background: var(--ink); color: var(--bg); border-radius: 8px; overflow-wrap: anywhere; } .toast.bad { background: var(--bad); color: var(--panel); } .toast .btn { background: none; border-color: transparent; color: inherit; }
+/* Clicks go through a notice to what lies below it; only its button takes them. */
+.toast { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 8px 8px 14px; background: var(--ink); color: var(--bg); border-radius: 8px; overflow-wrap: anywhere; } .toast.bad { background: var(--bad); color: var(--panel); } .toast .btn { pointer-events: auto; background: none; border-color: transparent; color: inherit; }
 @media (max-width: 1080px) { .editor { padding: 0 20px 30px; } .save-bar { margin: 0 -20px; padding: 20px 20px 12px; } .split { grid-template-columns: 232px minmax(0, 1fr); } .page { padding: 22px 22px 30px; } .columns { gap: 24px; } }
 @media (prefers-reduced-motion: no-preference) { .recorder, .btn, .plate-key { transition: background-color .12s, border-color .12s; } }

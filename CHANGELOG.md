@@ -16,3 +16,4 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ### Fixed before this version
 - The page jumped to its top after a preview with unsaved changes, so the preview was out of sight.
+- In a small window a short notice covered the bottom of the page for five seconds and swallowed clicks there.
