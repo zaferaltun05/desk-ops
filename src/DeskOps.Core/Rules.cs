@@ -38,13 +38,14 @@ public static class Rules
 
         var items = new List<PlanItem>();
         var taken = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var allowed = new HashSet<string>(StringComparer.OrdinalIgnoreCase); // targets that were checked already
         var unmatched = 0;
         foreach (var file in files)
         {
             stop.ThrowIfCancellationRequested();
             var index = rule.Lines.FindIndex(l => Fits(l, file, nowUtc));
             if (index < 0) { unmatched++; continue; }
-            if (Plan(rule.Lines[index], index, file, folder, taken) is { } item)
+            if (Plan(rule.Lines[index], index, file, folder, taken, allowed) is { } item)
             {
                 items.Add(item);
                 if (item.Skip is null && item.To.Length > 0) taken.Add(item.To);
@@ -62,14 +63,21 @@ public static class Rules
     internal static string[] Patterns(string text) => text.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
     /// <summary>Null means that the file already is where the line wants it.</summary>
-    private static PlanItem? Plan(RuleLine line, int index, FileInfo file, string folder, HashSet<string> taken)
+    private static PlanItem? Plan(RuleLine line, int index, FileInfo file, string folder, HashSet<string> taken, HashSet<string> allowed)
     {
         PlanItem Item(string to, string? skip = null) => new(file.FullName, to, line.Action, index, file.Length, file.LastWriteTimeUtc, skip);
         if (Unfinished.Contains(file.Extension, StringComparer.OrdinalIgnoreCase)) return Item("", "skip.unfinished");
         if (line.Action == "recycle") return Item("");
 
-        var target = line.Action == "rename" ? file.DirectoryName! : Path.GetFullPath(Path.Combine(folder, Expand(Environment.ExpandEnvironmentVariables(line.Destination), file)));
-        Files.RefuseProtected(target);
+        var target = file.DirectoryName!;
+        if (line.Action != "rename")
+        {
+            // A file called "...txt" has the name ".."; filled into {name} it must not lead to the parent folder.
+            var expanded = Expand(Environment.ExpandEnvironmentVariables(line.Destination), file);
+            if (!expanded[Path.GetPathRoot(expanded)!.Length..].Split(['\\', '/'], StringSplitOptions.RemoveEmptyEntries).All(IsFileName)) return Item(expanded, "skip.nameInvalid");
+            target = Path.TrimEndingDirectorySeparator(Path.GetFullPath(Path.Combine(folder, expanded)));
+            if (allowed.Add(target)) Files.RefuseProtected(target);
+        }
         var stem = Path.GetFileNameWithoutExtension(file.Name);
         var wanted = line.NewName.Length == 0 || HasName(line.NewName, file, stem) ? stem : Expand(line.NewName, file).Trim();
         var to = Path.Combine(target, wanted + file.Extension);

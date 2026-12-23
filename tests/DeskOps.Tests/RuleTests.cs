@@ -144,7 +144,7 @@ public sealed class RuleTests : IDisposable
     {
         _work.File("a.jpg", "1", Old); _work.File("b.jpg", "2", Old);
         var before = _work.Tree();
-        Apply(Preview(Rule(new RuleLine { Destination = @"Pictures\{year}\{month}" })));
+        Apply(Preview(Rule(new RuleLine { Destination = "Pictures/{year}/{month}" })));
         Assert.All(Rules.Undo("run1", _store), s => Assert.Equal("done", s.Status));
         Assert.Equal(before, _work.Tree());
         Assert.False(Directory.Exists(_work["Pictures"]));
@@ -212,6 +212,32 @@ public sealed class RuleTests : IDisposable
         Assert.Equal("error.pathProtected", Assert.Throws<DeskException>(() => Preview(rule)).Info.Key);
         _work.File("a.txt");
         Assert.Equal("error.pathProtected", Assert.Throws<DeskException>(() => Preview(Rule(new RuleLine { Destination = path }))).Info.Key);
+    }
+
+    [Theory]
+    [InlineData(@"\\?\C:\Windows\Temp")] [InlineData(@"\\.\C:\Windows")] [InlineData(@"\\localhost\C$\Windows")] [InlineData("//localhost/c$/Users")]
+    public void Other_spellings_of_system_places_are_refused(string path)
+    {
+        var rule = Rule(new RuleLine { Destination = "x" }); rule.Folder = path;
+        Assert.Equal("error.pathProtected", Assert.Throws<DeskException>(() => Preview(rule)).Info.Key);
+        _work.File("a.txt");
+        Assert.Equal("error.pathProtected", Assert.Throws<DeskException>(() => Preview(Rule(new RuleLine { Destination = path }))).Info.Key);
+    }
+
+    [Fact]
+    public void A_junction_into_a_system_place_is_refused()
+    {
+        using (var p = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("cmd.exe", ["/c", "mklink", "/J", _work["link"], Environment.SystemDirectory]) { CreateNoWindow = true, RedirectStandardOutput = true })!) p.WaitForExit();
+        _work.File("a.txt");
+        Assert.Equal("error.pathProtected", Assert.Throws<DeskException>(() => Preview(Rule(new RuleLine { Destination = @"link\new" }))).Info.Key);
+        Directory.Delete(_work["link"]);
+    }
+
+    [Fact]
+    public void A_file_name_of_dots_does_not_lead_out_of_the_folder()
+    {
+        File.WriteAllText(@"\\?\" + _work["...txt"], "x");
+        Assert.Equal("skip.nameInvalid", Assert.Single(Preview(Rule(new RuleLine { Destination = @"{name}\in" })).Items).Skip);
     }
 
     [Theory]

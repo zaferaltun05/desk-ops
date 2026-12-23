@@ -305,7 +305,7 @@ public sealed class Desk : IDisposable
                 if (await _host.PickAsync("import", "") is not { } file) return null;
                 if (new FileInfo(file).Length > Transfer.MaxBytes) throw new DeskException("error.importInvalid");
                 _import = Transfer.Read(await File.ReadAllTextAsync(file));
-                return _import.Items.Select(i => new { kind = i is ScheduleItem ? "schedule" : i is FileRule ? "rule" : i.GetType().Name.ToLowerInvariant(), name = i.Name });
+                return _import.Items.Select(i => new { kind = i is ScheduleItem ? "schedule" : i is FileRule ? "rule" : i.GetType().Name.ToLowerInvariant(), name = i.Name, details = Details(i) });
             }
             case "import.confirm":
             {
@@ -323,6 +323,15 @@ public sealed class Desk : IDisposable
             default: throw new DeskException("error.dataInvalid");
         }
     }
+
+    /// <summary>What an imported item would do, word for word, so that the user can judge a file from someone else.</summary>
+    private static string[] Details(IItem item) => item switch
+    {
+        Profile p => [.. p.Items.Select(i => $"{i.Target} {i.Arguments}".Trim() + (i.WorkingFolder.Length > 0 ? $"  [{i.WorkingFolder}]" : ""))],
+        FileRule r => [r.Folder, .. r.Lines.Select(l => $"{l.Pattern}: {l.Action} {l.Destination} {l.NewName}".Trim())],
+        Shortcut s => [s.Keys],
+        _ => [],
+    };
 
     private object State() => new
     {
