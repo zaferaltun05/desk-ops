@@ -78,7 +78,8 @@ try {
   await page.click('.notice button', 'Show'); await page.until("document.querySelector('.save-bar .name')?.value==='Tidy downloads'");
   await page.click('button', 'Preview'); await page.click('.preview .check');
   await page.click('nav button', 'Desk'); await page.until("document.querySelector('.line li')", 'next run');
-  assert.equal(await page.eval("return document.querySelectorAll('.notice').length"), 0);
+  const notices = () => page.eval("return [...document.querySelectorAll('.notice')].map(n=>n.textContent)"); // they go when the program has answered
+  await wait('no notices', async () => (await notices()).length === 0).catch(async () => assert.deepEqual(await notices(), []));
   ok('a schedule runs a rule only after permission');
 
   // ---- profile
