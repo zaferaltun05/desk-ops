@@ -27,11 +27,16 @@ function drawNav() {
     button(t(d.paused ? 'pause.resume' : 'pause.pause'), () => call('pause', { on: !d.paused }), { symbol: d.paused ? 'run' : 'pause', kind: d.paused ? 'marked' : 'on-nav', title: t('pause.hint') }));
 }
 
+/** Drawing the same place again keeps the scroll positions; otherwise saving would jump away from a preview. */
+let drawn = null;
 export function draw() {
+  const place = `${screen}/${session.id}`, scrollers = () => [...document.querySelectorAll('#view,.list ul,.editor,.preview .table')];
+  const tops = place === drawn ? scrollers().map(e => e.scrollTop) : [];
+  drawn = place;
   drawNav();
-  if (EDITORS[screen]) { view.className = 'split'; view.replaceChildren(renderList(), renderEditor()); return; }
-  view.className = 'page';
-  view.replaceChildren(...({ desk, history, settings })[screen]());
+  view.className = EDITORS[screen] ? 'split' : 'page';
+  view.replaceChildren(...EDITORS[screen] ? [renderList(), renderEditor()] : ({ desk, history, settings })[screen]());
+  scrollers().forEach((e, i) => { e.scrollTop = tops[i] ?? 0; });
 }
 
 // ---- desk ----------------------------------------------------------------------------------------

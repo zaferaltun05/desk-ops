@@ -13,3 +13,6 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 - Export, import and examples
 - Tray menu, pause, start with Windows, portable mode
 - English and Turkish, light and dark theme
+
+### Fixed before this version
+- The page jumped to its top after a preview with unsaved changes, so the preview was out of sight.

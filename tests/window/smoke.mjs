@@ -14,7 +14,6 @@ const exe = path.resolve(args.find(a => !a.startsWith('--')) ?? path.join(root, 
 const shots = args.includes('--shots') ? path.join(root, 'docs/screenshots') : null;
 const work = mkdtempSync(path.join(tmpdir(), 'deskops-ui-'));
 const data = path.join(work, 'data'), demo = path.join(work, 'Downloads');
-const PORT = 9500 + process.pid % 400;
 let count = 0, page, helper;
 const ok = name => { count++; console.log(`ok   ${name}`); };
 const tree = () => readdirSync(demo, { recursive: true, withFileTypes: true }).filter(e => e.isFile()).map(e => path.relative(demo, path.join(e.parentPath, e.name)).replaceAll('\\', '/')).sort();
@@ -47,7 +46,7 @@ const original = tree();
 
 try {
   const t0 = Date.now();
-  page = await launch(exe, data, PORT);
+  page = await launch(exe, data);
   await page.until(ready, 'start');
   console.log(`     window usable after ${Date.now() - t0} ms`);
   await set('theme', 'light'); await set('closeToTray', 'false'); await page.eval('location.reload()'); await sleep(300); await page.until(ready);
@@ -135,7 +134,7 @@ try {
 
   // ---- restart
   await page.closeWindow();
-  page = await launch(exe, data, PORT + 1); await page.until(ready);
+  page = await launch(exe, data); await page.until(ready);
   assert.equal(await page.eval("return document.querySelectorAll('.plate-key').length"), 1);
   await page.click('nav button', 'History'); await page.until("document.querySelectorAll('.run-list li').length>=5", 'history');
   ok('everything is there after closing and reopening');
