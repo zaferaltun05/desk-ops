@@ -49,6 +49,10 @@ node tests/window/smoke.mjs          # drives the real window, Node 22 or newer
 - Files put into the Recycle Bin are restored from the Recycle Bin of Windows, not in DeskOps.
 - Two or more screens are covered by calculation tests, but were not tried on real hardware with several screens.
 
+## How it was made
+
+DeskOps was developed with AI coding agents (Claude Code and Antigravity) under human direction. An agent that did not write the code reviewed it; see [docs/REVIEW.md](docs/REVIEW.md).
+
 ## Licence
 
 [MIT](LICENSE). Components of others: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Security: [SECURITY.md](SECURITY.md).

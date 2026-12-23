@@ -47,6 +47,10 @@ node tests/window/smoke.mjs
 - Geri Dönüşüm Kutusu'na atılan dosyalar DeskOps'tan değil, Windows'un kutusundan geri yüklenir.
 - Birden çok ekran hesap testleriyle denendi, gerçek çok ekranlı donanımda denenmedi.
 
+## Nasıl geliştirildi?
+
+DeskOps, insan yönlendirmesiyle yapay zekâ kodlama ajanları (Claude Code ve Antigravity) kullanılarak geliştirildi. Kodu, yazmayan bir ajan ayrıca denetledi; bkz. [docs/REVIEW.md](docs/REVIEW.md).
+
 ## Lisans
 
 [MIT](LICENSE). Başkalarına ait bileşenler: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
