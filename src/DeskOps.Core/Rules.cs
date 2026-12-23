@@ -140,7 +140,7 @@ public static class Rules
                 var made = 0;
                 for (var f = target; f is not null && !Directory.Exists(f); f = Path.GetDirectoryName(f)) made++;
                 entry = store.Begin(run, item.Action, item.From, item.To, item.Size, item.Modified, made);
-                if (made > 0) Directory.CreateDirectory(target!);
+                if (made > 0) { Directory.CreateDirectory(target!); Files.RefuseProtected(target!); }
                 switch (item.Action)
                 {
                     case "copy": Files.Copy(item.From, item.To); break;

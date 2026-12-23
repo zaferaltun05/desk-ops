@@ -37,8 +37,11 @@ public static class Files
     {
         host = host.Split('@')[0];
         if (host.EndsWith(".ipv6-literal.net", StringComparison.OrdinalIgnoreCase)) host = host[..^".ipv6-literal.net".Length].Replace('-', ':').Split('s', 'S')[0];
-        return System.Net.IPAddress.TryParse(host, out var ip)
-            && (System.Net.IPAddress.IsLoopback(ip) || System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces().Any(n => n.GetIPProperties().UnicastAddresses.Any(a => a.Address.Equals(ip))));
+        if (!System.Net.IPAddress.TryParse(host, out var ip)) return false;
+        if (ip.IsIPv4MappedToIPv6) ip = ip.MapToIPv4();
+        // Bytes are compared because link-local addresses also carry the number of the network card.
+        return System.Net.IPAddress.IsLoopback(ip) || System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces()
+            .Any(n => n.GetIPProperties().UnicastAddresses.Any(a => a.Address.GetAddressBytes().AsSpan().SequenceEqual(ip.GetAddressBytes())));
     }
 
     /// <summary>The check by spelling alone. It touches neither disk nor network, so it is safe for paths from an imported file.</summary>

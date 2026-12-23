@@ -225,6 +225,18 @@ public sealed class RuleTests : IDisposable
     }
 
     [Fact]
+    public void Every_address_of_this_computer_is_refused_as_a_share()
+    {
+        foreach (var a in System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces().SelectMany(n => n.GetIPProperties().UnicastAddresses).Select(a => a.Address))
+        {
+            var host = a.AddressFamily == System.Net.Sockets.AddressFamily.InterNetworkV6 ? a.ToString().Replace(':', '-').Replace('%', 's') + ".ipv6-literal.net" : a.ToString();
+            Assert.Throws<DeskException>(() => Files.RefuseProtectedName($@"\\{host}\Shared\x"));
+        }
+        Assert.Throws<DeskException>(() => Files.RefuseProtectedName(@"\\--ffff-127.0.0.1.ipv6-literal.net\Shared"));
+        Files.RefuseProtectedName(@"\\server\Shared\x");
+    }
+
+    [Fact]
     public void A_junction_into_a_system_place_is_refused()
     {
         using (var p = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("cmd.exe", ["/c", "mklink", "/J", _work["link"], Environment.SystemDirectory]) { CreateNoWindow = true, RedirectStandardOutput = true })!) p.WaitForExit();
