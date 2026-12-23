@@ -37,7 +37,7 @@ public static partial class Validation
         Name(r);
         Text(r.Folder);
         Require(r.Folder.Trim().Length > 0, "error.folderEmpty");
-        Files.RefuseProtected(Files.Full(r.Folder));
+        Files.RefuseProtectedName(Files.Full(r.Folder));
         Require(r.Lines.Count > 0, "error.ruleEmpty");
         Require(r.Lines.Count <= MaxEntries, "error.tooMany", ("max", $"{MaxEntries}"));
         foreach (var l in r.Lines)

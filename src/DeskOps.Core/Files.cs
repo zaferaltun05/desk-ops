@@ -17,13 +17,26 @@ public static class Files
     public static bool Inside(string path, string folder) =>
         path.Equals(folder, StringComparison.OrdinalIgnoreCase) || path.StartsWith(folder.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>\\?\C:\..., \\.\C:\... and \\computer\C$ are other spellings of local folders that would slip past the checks below.</summary>
+    /// <summary>\\?\C:\..., \\.\C:\... and shares of this computer are other spellings of local folders that would slip past the checks below.</summary>
     private static void RefuseDevice(string path)
     {
         var p = path.Replace('/', '\\');
-        if (p.StartsWith(@"\\?\", StringComparison.Ordinal) || p.StartsWith(@"\\.\", StringComparison.Ordinal)
-            || (p.StartsWith(@"\\", StringComparison.Ordinal) && p.Split('\\', StringSplitOptions.RemoveEmptyEntries) is [_, var share, ..] && share.EndsWith('$')))
-            throw new DeskException("error.pathProtected", ("path", path));
+        var bad = p.StartsWith(@"\??\", StringComparison.Ordinal);
+        if (p.StartsWith(@"\\", StringComparison.Ordinal))
+        {
+            var parts = p.Split('\\', StringSplitOptions.RemoveEmptyEntries);
+            var host = parts.FirstOrDefault("");
+            bad = host is "?" or "." or "" || (parts.Length > 1 && parts[1].EndsWith('$')) || host.StartsWith("127.", StringComparison.Ordinal) || host.StartsWith("--1.ipv6", StringComparison.OrdinalIgnoreCase)
+                || host.Split('.', '@')[0] is var name && (name.Equals("localhost", StringComparison.OrdinalIgnoreCase) || name.Equals(Environment.MachineName, StringComparison.OrdinalIgnoreCase));
+        }
+        if (bad) throw new DeskException("error.pathProtected", ("path", path));
+    }
+
+    /// <summary>The check by spelling alone. It touches neither disk nor network, so it is safe for paths from an imported file.</summary>
+    public static void RefuseProtectedName(string path)
+    {
+        RefuseDevice(path);
+        if (Protected(path, path)) throw new DeskException("error.pathProtected", ("path", path));
     }
 
     /// <summary>
@@ -33,12 +46,15 @@ public static class Files
     public static void RefuseProtected(string path)
     {
         RefuseDevice(path);
-        if (Protected(path) || Protected(Real(path))) throw new DeskException("error.pathProtected", ("path", path));
+        var real = Real(path);
+        RefuseDevice(real);
+        if (Protected(path, real) || Protected(real, real)) throw new DeskException("error.pathProtected", ("path", path));
     }
 
-    private static readonly string Temp = Real(Path.TrimEndingDirectorySeparator(Path.GetTempPath()));
+    /// <summary>As Windows spells it (possibly with a short 8.3 name) and as it really is.</summary>
+    private static readonly string[] Temp = [Path.TrimEndingDirectorySeparator(Path.GetTempPath()), Real(Path.TrimEndingDirectorySeparator(Path.GetTempPath()))];
 
-    private static bool Protected(string path)
+    private static bool Protected(string path, string real)
     {
         static string Folder(Environment.SpecialFolder f) => Environment.GetFolderPath(f);
         string[] whole = [Folder(Environment.SpecialFolder.Windows), Folder(Environment.SpecialFolder.ProgramFiles), Folder(Environment.SpecialFolder.ProgramFilesX86),
@@ -46,13 +62,14 @@ public static class Files
         if (Path.GetPathRoot(path)!.TrimEnd('\\').Equals(path.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase)) return true;
         if (Inside(Folder(Environment.SpecialFolder.UserProfile), path) || whole.Any(w => w.Length > 0 && Inside(w, path))) return true;
         // Temporary files are part of application data, but tidying a folder there is harmless.
-        var real = Real(path);
-        return !(Inside(real, Temp) && !real.Equals(Temp, StringComparison.OrdinalIgnoreCase)) && whole.Any(w => w.Length > 0 && Inside(path, w));
+        return !Temp.Any(t => Inside(real, t) && !real.Equals(t, StringComparison.OrdinalIgnoreCase)) && whole.Any(w => w.Length > 0 && Inside(path, w));
     }
 
     /// <summary>The path with links, substituted drives and short names resolved, as far as it exists.</summary>
     internal static string Real(string path)
     {
+        // Asking a server for its real name would sign in there; a network path stays as it is.
+        if (path.StartsWith(@"\\", StringComparison.Ordinal)) return path;
         var rest = "";
         for (var part = path; !string.IsNullOrEmpty(part); part = Path.GetDirectoryName(part))
         {

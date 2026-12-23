@@ -138,6 +138,8 @@ public static class Rules
                 for (var f = target; f is not null && !Directory.Exists(f); f = Path.GetDirectoryName(f)) made++;
                 entry = store.Begin(run, item.Action, item.From, item.To, item.Size, item.Modified, made);
                 if (made > 0) Directory.CreateDirectory(target!);
+                // Looked at again right before the operation: the folder could have become a link since the preview.
+                Files.RefuseProtected(target ?? Path.GetDirectoryName(item.From)!);
                 switch (item.Action)
                 {
                     case "copy": Files.Copy(item.From, item.To); break;

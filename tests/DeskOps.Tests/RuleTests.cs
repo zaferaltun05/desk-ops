@@ -215,7 +215,7 @@ public sealed class RuleTests : IDisposable
     }
 
     [Theory]
-    [InlineData(@"\\?\C:\Windows\Temp")] [InlineData(@"\\.\C:\Windows")] [InlineData(@"\\localhost\C$\Windows")] [InlineData("//localhost/c$/Users")]
+    [InlineData(@"\\?\C:\Windows\Temp")] [InlineData(@"\\.\C:\Windows")] [InlineData(@"\\localhost\C$\Windows")] [InlineData("//localhost/c$/Users")] [InlineData(@"\\LOCALHOST\Shared")] [InlineData(@"\\127.0.0.1\Shared")]
     public void Other_spellings_of_system_places_are_refused(string path)
     {
         var rule = Rule(new RuleLine { Destination = "x" }); rule.Folder = path;
@@ -231,6 +231,26 @@ public sealed class RuleTests : IDisposable
         _work.File("a.txt");
         Assert.Equal("error.pathProtected", Assert.Throws<DeskException>(() => Preview(Rule(new RuleLine { Destination = @"link\new" }))).Info.Key);
         Directory.Delete(_work["link"]);
+    }
+
+    [Fact]
+    public void A_target_that_becomes_a_link_after_the_preview_is_refused()
+    {
+        _work.File("a.txt");
+        var plan = Preview(Rule(new RuleLine { Destination = "To" }));
+        using (var p = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("cmd.exe", ["/c", "mklink", "/J", _work["To"], Environment.SystemDirectory]) { CreateNoWindow = true, RedirectStandardOutput = true })!) p.WaitForExit();
+        Assert.Equal("error.pathProtected", Assert.Single(Apply(plan)).Detail!.Key);
+        Directory.Delete(_work["To"]);
+        Assert.Equal(["a.txt"], _work.Tree());
+    }
+
+    [Fact]
+    public void Checking_an_imported_network_path_does_not_contact_the_server()
+    {
+        var rule = Rule(new RuleLine { Destination = "x" }); rule.Folder = @"\\192.0.2.1\share\in"; // reserved address: a connection attempt takes many seconds
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        Validation.Check(rule);
+        Assert.True(watch.ElapsedMilliseconds < 500);
     }
 
     [Fact]

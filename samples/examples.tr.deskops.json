@@ -1,0 +1,147 @@
+{
+  "format": "deskops",
+  "version": 1,
+  "profiles": [
+    {
+      "id": "p1",
+      "name": "Yazı yazma",
+      "layout": "l1",
+      "items": [
+        {
+          "kind": "app",
+          "target": "notepad.exe",
+          "arguments": "",
+          "workingFolder": "",
+          "delaySeconds": 0,
+          "skipIfRunning": true
+        },
+        {
+          "kind": "folder",
+          "target": "%USERPROFILE%\\Documents"
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "r1",
+      "name": "İndirilenleri topla",
+      "folder": "%USERPROFILE%\\Downloads",
+      "subfolders": false,
+      "lines": [
+        {
+          "pattern": "*.jpg;*.jpeg;*.png;*.gif;*.webp;*.heic",
+          "action": "move",
+          "destination": "Resimler\\{year}"
+        },
+        {
+          "pattern": "*.pdf;*.docx;*.doc;*.odt;*.txt;*.xlsx;*.pptx",
+          "action": "move",
+          "destination": "Belgeler"
+        },
+        {
+          "pattern": "*.zip;*.7z;*.rar",
+          "olderThanDays": 30,
+          "action": "move",
+          "destination": "Eski arşivler"
+        }
+      ]
+    }
+  ],
+  "layouts": [
+    {
+      "id": "l1",
+      "name": "Notlar klasörün yanında",
+      "screens": [
+        {
+          "name": "DISPLAY1",
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080
+          },
+          "work": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1032
+          },
+          "primary": true
+        }
+      ],
+      "windows": [
+        {
+          "app": "explorer.exe",
+          "x": 0,
+          "y": 0,
+          "w": 0.375,
+          "h": 1
+        },
+        {
+          "app": "notepad.exe",
+          "x": 0.375,
+          "y": 0,
+          "w": 0.625,
+          "h": 1
+        }
+      ]
+    }
+  ],
+  "shortcuts": [
+    {
+      "id": "s1",
+      "name": "Yazmaya başla",
+      "keys": "Ctrl+Alt+F1",
+      "action": {
+        "kind": "profile",
+        "value": "p1"
+      }
+    },
+    {
+      "id": "s2",
+      "name": "Pencere sola",
+      "keys": "Ctrl+Alt+Left",
+      "action": {
+        "kind": "window",
+        "value": "leftHalf"
+      }
+    },
+    {
+      "id": "s3",
+      "name": "Pencere sağa",
+      "keys": "Ctrl+Alt+Right",
+      "action": {
+        "kind": "window",
+        "value": "rightHalf"
+      }
+    }
+  ],
+  "schedules": [
+    {
+      "id": "c1",
+      "name": "Haftalık toplama",
+      "kind": "weekly",
+      "time": "17:00",
+      "days": [
+        "friday"
+      ],
+      "catchUp": true,
+      "action": {
+        "kind": "rule",
+        "value": "r1"
+      }
+    },
+    {
+      "id": "c2",
+      "name": "Mola",
+      "kind": "interval",
+      "minutes": 60,
+      "catchUp": false,
+      "action": {
+        "kind": "remind",
+        "value": "Gözlerinizi biraz ekrandan ayırın."
+      }
+    }
+  ]
+}
