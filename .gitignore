@@ -1,0 +1,15 @@
+# Build outputs
+bin/
+obj/
+TestResults/
+
+# Local release packages (keep the folder note)
+releases/*
+!releases/README.md
+
+# IDE, OS and test leftovers
+.vs/
+*.user
+*.log
+Thumbs.db
+tests/window/failure.png

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="DeskOps">
+  <!-- A key cap seen from above; its top is a desk with two placed windows. -->
+  <rect width="64" height="64" rx="15" fill="#0a5563"/>
+  <rect x="7" y="4" width="50" height="49" rx="11" fill="#dcecee"/>
+  <rect x="14" y="11" width="19" height="35" rx="3" fill="#0a5563"/>
+  <rect x="37" y="11" width="13" height="16" rx="3" fill="#e8a317"/>
+  <rect x="37" y="31" width="13" height="15" rx="3" fill="#0a5563"/>
+</svg>
